@@ -4110,16 +4110,36 @@ export function Chat({
             // plugin is mounted; absent it the lines below are exactly the
             // pre-plugin set.
             const oauth = await channel.oauthProviderStatuses().catch(() => undefined)
-            const endpointLines = await Promise.all(readEndpoints().endpoints.map(async endpoint => {
+            const endpoints = readEndpoints().endpoints
+            // Configured is not registered: the route exists only when the
+            // dsh-tui-endpoints row is in the composed profile and its
+            // registration succeeded, so report what the LLM service lists.
+            const [routes, routeModels] = endpoints.length === 0
+              ? [undefined, undefined]
+              : await Promise.all([channel.listProviders().catch(() => undefined), channel.listModels().catch(() => undefined)])
+            let unregistered = false
+            const endpointLines = await Promise.all(endpoints.map(async endpoint => {
               const endpointKey = await channel.describeCredential(endpoint.apiKeyEnv).catch(() => undefined)
+              const key = endpointKey?.configured === true
+                ? t('login-key-configured', { ref: endpoint.apiKeyEnv })
+                : t('login-endpoint-key-missing', { ref: endpoint.apiKeyEnv })
+              let route: string | undefined
+              if (routes !== undefined) {
+                const count = routeModels?.filter(model => model.provider === endpoint.provider).length ?? 0
+                if (!routes.some(provider => provider.id === endpoint.provider)) {
+                  unregistered = true
+                  route = t('login-endpoint-unregistered')
+                } else {
+                  route = count === 0 ? t('login-endpoint-no-models') : t('login-endpoint-ready', { count: String(count) })
+                }
+              }
               return t('login-endpoint-row', {
                 provider: endpoint.provider,
                 url: endpoint.baseURL,
-                status: endpointKey?.configured === true
-                  ? t('login-key-configured', { ref: endpoint.apiKeyEnv })
-                  : t('login-endpoint-key-missing', { ref: endpoint.apiKeyEnv }),
+                status: route === undefined ? key : `${key} · ${route}`,
               })
             }))
+            if (unregistered) endpointLines.push(t('login-endpoint-unregistered-hint'))
             channel.pushLocal('/login', [
               t('login-api-key', { status: keyStatus }),
               ...(status === undefined

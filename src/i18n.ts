@@ -709,6 +709,10 @@ const dict = {
   'login-endpoints-heading': { zh: '其他端点（~/.dsh-tui/settings.json endpoints）：', en: 'Extra endpoints (~/.dsh-tui/settings.json endpoints):' },
   'login-endpoint-row': { zh: '  {{provider}}  {{url}}  —  {{status}}', en: '  {{provider}}  {{url}}  —  {{status}}' },
   'login-endpoint-key-missing': { zh: '未配置（{{ref}}）', en: 'not configured ({{ref}})' },
+  'login-endpoint-ready': { zh: '路由已注册（{{count}} 个模型）', en: 'route registered ({{count}} models)' },
+  'login-endpoint-no-models': { zh: '路由已注册，但没有可用模型：先配置 key（/settings → 模型端点）', en: 'route registered, no models: set its key (/settings → Model endpoints)' },
+  'login-endpoint-unregistered': { zh: '路由未注册，/model 中不会出现（启动后才添加的端点要重启 dsh-tui）', en: 'route NOT registered; absent from /model (an endpoint added after startup needs a restart)' },
+  'login-endpoint-unregistered-hint': { zh: '  排查：`dsh --profile dsh-tui --dump-config | grep dsh-tui-endpoints` 无输出 → 仓库里 `make install`；有输出 → dsh 需 ≥ 0.2.2-rc.1', en: '  Check: `dsh --profile dsh-tui --dump-config | grep dsh-tui-endpoints`; no output → `make install` in the checkout; else dsh must be ≥ 0.2.2-rc.1' },
   'login-official-endpoint': { zh: '官方端点', en: 'official endpoint' },
   'login-logout-hint': { zh: 'DeepSeek 账号用 /auth logout deepseek-account 登出；API key 若来源为 env，请删除对应环境变量并重启 dsh-tui', en: 'Sign out of a DeepSeek account with /auth logout deepseek-account; for an env-sourced API key, remove the environment variable and restart dsh-tui' },
   // /login 的 OAuth 账号状态段（内置 OAuth 模块挂载时追加）
