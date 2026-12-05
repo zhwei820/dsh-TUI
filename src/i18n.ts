@@ -706,6 +706,9 @@ const dict = {
   'login-storage-writable': { zh: '可写', en: 'writable' },
   'login-storage-read-only': { zh: '只读', en: 'read-only' },
   'login-base-url': { zh: 'Base URL: {{url}}', en: 'Base URL: {{url}}' },
+  'login-endpoints-heading': { zh: '其他端点（~/.dsh-tui/settings.json endpoints）：', en: 'Extra endpoints (~/.dsh-tui/settings.json endpoints):' },
+  'login-endpoint-row': { zh: '  {{provider}}  {{url}}  —  {{status}}', en: '  {{provider}}  {{url}}  —  {{status}}' },
+  'login-endpoint-key-missing': { zh: '未配置（{{ref}}）', en: 'not configured ({{ref}})' },
   'login-official-endpoint': { zh: '官方端点', en: 'official endpoint' },
   'login-logout-hint': { zh: 'DeepSeek 账号用 /auth logout deepseek-account 登出；API key 若来源为 env，请删除对应环境变量并重启 dsh-tui', en: 'Sign out of a DeepSeek account with /auth logout deepseek-account; for an env-sourced API key, remove the environment variable and restart dsh-tui' },
   // /login 的 OAuth 账号状态段（内置 OAuth 模块挂载时追加）

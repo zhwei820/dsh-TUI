@@ -349,7 +349,7 @@ Profile 模式不再使用旧的 `DSH_TUI_COMPACT_RATIO`、`DSH_TUI_COMPACT_RETA
 | --- | --- |
 | `VISUAL` / `EDITOR` | `Ctrl+G` 打开的外部编辑器（`VISUAL` 优先，可带参数如 `code --wait`；两者都未设置时提示配置，无 `vi` 兜底） |
 | `DEEPSEEK_API_KEY` | DeepSeek 凭证；运行模型的必需项 |
-| `DEEPSEEK_BASE_URL` | 覆盖 DeepSeek 兼容 API 端点 |
+| `DEEPSEEK_BASE_URL` | 覆盖 DeepSeek 兼容 API 端点（更多端点见 README「命令行安装」的 `endpoints`） |
 | `DSH_HOME` | harness 家目录（profile、会话、凭据、附件）；未设置时用上游默认 `~/.dsh` |
 | `DSH_TUI_PERSONA` | 覆盖组合注入的 Agent persona |
 | `DSH_TUI_PRESET` | 覆盖新会话默认 Agent preset |

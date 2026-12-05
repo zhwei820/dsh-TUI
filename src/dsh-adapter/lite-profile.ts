@@ -21,6 +21,7 @@ export const LITE_PROFILE_ROW_DISABLES: readonly string[] = [
   'dsh-tui-agent-preset-registry', // sessionProjections
   'dsh-tui-cordis-host-runner', // tools
   'dsh-tui-auth', // llm, commands
+  'dsh-tui-endpoints', // llm
   'dsh-tui', // agents, workspaceRegistry: the DSH front door, which the entry itself replaces
 ]
 

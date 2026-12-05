@@ -8,6 +8,7 @@ import { snapshotLiveSessionEvents } from '../compat/liveSession.js'
 import { getLang, t, tOr, type I18nKey, type Lang } from '../../i18n.js'
 import { migratePresetPref, writePresetPref } from '../../presetPrefs.js'
 import { presetDisplayId, resolveCompatiblePreset, rosterOf, type AgentPresetInfo } from '../preset-resolution.js'
+import { endpointForProvider, readEndpoints } from '../../endpointsConfig.js'
 import type { DshChannelBinding } from './binding.js'
 import type { ChannelOwner } from './owner.js'
 import type { ChannelState, EffortOption, PresetOption } from './types.js'
@@ -299,11 +300,13 @@ export function createModelActions(
   }
   const listModels = (): Promise<readonly (LlmModelInfo & { baseURL?: string })[]> => {
     if (llmRuntime === undefined) return Promise.resolve([])
-    // The profile's only LLM route is llm-deepseek, whose endpoint is
-    // config.baseURL (cordis.patch.yml: DEEPSEEK_BASE_URL) ?? its built-in default.
-    const baseURL = process.env.DEEPSEEK_BASE_URL || DEEPSEEK_DEFAULT_BASE_URL
+    // deepseek-<name> routes carry their own endpoint (dsh-tui-endpoints); any
+    // other route is llm-deepseek's config.baseURL (cordis.patch.yml:
+    // DEEPSEEK_BASE_URL) ?? its built-in default.
+    const fallbackBaseURL = process.env.DEEPSEEK_BASE_URL || DEEPSEEK_DEFAULT_BASE_URL
+    const { endpoints } = readEndpoints()
     return Promise.all(llmRuntime.listProviders().map(provider => llmRuntime.listModels(provider.id).catch(() => [])))
-      .then(lists => lists.flat().map(model => ({ ...model, baseURL })))
+      .then(lists => lists.flat().map(model => ({ ...model, baseURL: endpointForProvider(model.provider, endpoints)?.baseURL ?? fallbackBaseURL })))
   }
   const listProviders = () => Promise.resolve(llmRuntime === undefined ? [] : llmRuntime.listProviders().map(info => ({ ...info })))
   const dropModelNodeCache = (): void => { modelNodeCache.generation += 1; modelNodeCache.nodes = undefined; modelNodeCache.load = undefined }

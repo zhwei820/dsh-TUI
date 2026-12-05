@@ -6,6 +6,7 @@ import { collectAdapterDiagnostics } from '../../adapter/kernel/diagnostics.js'
 import { readGrantStore } from '../../adapter/standard/grants.js'
 import type { AdapterRuntimeOptions } from '../../adapter/kernel/runtime.js'
 import { fetchBalance } from '../../deepseekBalance.js'
+import { endpointForProvider } from '../../endpointsConfig.js'
 import { t } from '../../i18n.js'
 import { credentialRefDeclared, dshHomeDir } from '../../utils/credentials.js'
 import { homeDir } from '../../utils/paths.js'
@@ -46,13 +47,16 @@ export function createReportActions(ctx: Context, deps: {
 
   const balanceInfo = async () => {
     const capture = deps.capture()
+    // A deepseek-<name> route queries its own endpoint with its own key.
+    const endpoint = endpointForProvider(deps.provider())
+    const ref = endpoint?.apiKeyEnv ?? 'DEEPSEEK_API_KEY'
     const credentials = ctx.get('credentials') as { resolve(ref: string): Promise<{ value: string } | undefined> } | undefined
     let apiKey = ''
     if (credentials) {
-      try { apiKey = (await credentials.resolve('DEEPSEEK_API_KEY'))?.value ?? '' } catch { /* env fallback */ }
+      try { apiKey = (await credentials.resolve(ref))?.value ?? '' } catch { /* env fallback */ }
     }
     if (!current(capture)) return { ok: false as const, reason: 'network' as const }
-    return fetchBalance(apiKey || process.env.DEEPSEEK_API_KEY || '', balanceOptions(process.env.DEEPSEEK_BASE_URL))
+    return fetchBalance(apiKey || process.env[ref] || '', balanceOptions(endpoint?.baseURL ?? process.env.DEEPSEEK_BASE_URL))
   }
 
   const mcpStatus = (): string[] => {

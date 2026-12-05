@@ -93,6 +93,16 @@ DSH 提供 presets、技能、MCP、目标、待办、子代理与问卷，dsh-T
 
 前置条件：安装 [Node.js](https://nodejs.org/zh-cn) 与 [deepseek-harness](https://github.com/deepseek-ai/deepseek-harness)。`deepseek-official` API key 路由需要 `DEEPSEEK_API_KEY`；DSH 0.2.0-rc.1+ 的标准 profile 也可用 `/auth login deepseek-account` 登录，再通过 `/model` 选择独立的账号路由。
 
+更多 DeepSeek 兼容的 key + 端点（中转、第二把 key）写在 `~/.dsh-tui/settings.json` 的 `values.endpoints` 下，每项成为 `/model` 里的一条 `deepseek-<name>` 路由，`/login` 显示其 key 状态；启动时读取：
+
+```json
+{ "version": 1, "values": { "endpoints": {
+  "relay": { "displayName": "Relay", "baseURL": "https://relay.example.com/anthropic", "apiKeyEnv": "RELAY_API_KEY" }
+} } }
+```
+
+`apiKeyEnv` 是凭据引用名（先查凭据库，再查环境变量），不是 key 本身。可选的 `models`（id 字符串或 `{ id, name, contextWindow, maxTokens }`）替换默认 DeepSeek 模型目录，供提供其他模型 id 的端点使用。费用估算只覆盖 `deepseek-official`。
+
 ```sh
 # 安装（全局，自带 dsh-tui 命令）
 npm install -g @deepseek-ai/dsh @deepseek-harness-tui/dsh-tui

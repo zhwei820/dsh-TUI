@@ -397,7 +397,7 @@ for the complete field reference.
 | --- | --- |
 | `VISUAL` / `EDITOR` | External editor opened by `Ctrl+G` (`VISUAL` wins; arguments like `code --wait` are allowed; with neither set the TUI prompts you to configure one — no `vi` fallback) |
 | `DEEPSEEK_API_KEY` | Required DeepSeek credential |
-| `DEEPSEEK_BASE_URL` | Override the compatible DeepSeek API endpoint |
+| `DEEPSEEK_BASE_URL` | Override the compatible DeepSeek API endpoint (more endpoints: `endpoints` under README "Command-line installation") |
 | `DSH_HOME` | Harness home (profiles, sessions, credentials, attachments); falls back to the upstream default `~/.dsh` |
 | `DSH_TUI_PERSONA` | Override the Agent persona injected by the composition |
 | `DSH_TUI_PRESET` | Override the default Agent preset for new sessions |

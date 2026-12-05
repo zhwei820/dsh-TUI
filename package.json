@@ -58,6 +58,10 @@
       "types": "./lib/types/oauth.d.ts",
       "import": "./lib/types/oauth.js"
     },
+    "./endpoints": {
+      "types": "./lib/types/endpoints.d.ts",
+      "import": "./lib/types/endpoints.js"
+    },
     "./workspaces": {
       "types": "./lib/types/workspaces.d.ts",
       "import": "./lib/types/workspaces.js"

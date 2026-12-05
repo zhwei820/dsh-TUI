@@ -397,6 +397,13 @@
       name: '@deepseek-harness-tui/dsh-tui/oauth'
       inject: [llm, commands]
 
+    # Extra DeepSeek-compatible key+endpoint pairs from ~/.dsh-tui/settings.json
+    # `endpoints`, one `deepseek-<name>` route each beside deepseek-official.
+    # Inert when the document declares none.
+    - id: dsh-tui-endpoints
+      name: '@deepseek-harness-tui/dsh-tui/endpoints'
+      inject: [llm]
+
     # The interactive front door. The plugin creates/resumes its agent at
     # runtime, seeds the startup status line, and disposes the whole app tree
     # (exiting the process) when the TUI unmounts. `dsh-tui --resume`

@@ -100,6 +100,7 @@ import { CompactionStatusRow } from '../components/CompactionStatusRow.js'
 import { BalanceReportRow } from '../components/BalanceReportRow.js'
 import type { BalanceResult } from '../deepseekBalance.js'
 import { estimateSessionCostSnapshotCny } from '../deepseekPricing.js'
+import { readEndpoints } from '../endpointsConfig.js'
 import { LoadedContextPanel } from '../components/LoadedContextPanel.js'
 import { formatCostReport, StatusLine } from './StatusLine.js'
 import { channelContextOccupancy } from './StatusMetrics.js'
@@ -4109,6 +4110,16 @@ export function Chat({
             // plugin is mounted; absent it the lines below are exactly the
             // pre-plugin set.
             const oauth = await channel.oauthProviderStatuses().catch(() => undefined)
+            const endpointLines = await Promise.all(readEndpoints().endpoints.map(async endpoint => {
+              const endpointKey = await channel.describeCredential(endpoint.apiKeyEnv).catch(() => undefined)
+              return t('login-endpoint-row', {
+                provider: endpoint.provider,
+                url: endpoint.baseURL,
+                status: endpointKey?.configured === true
+                  ? t('login-key-configured', { ref: endpoint.apiKeyEnv })
+                  : t('login-endpoint-key-missing', { ref: endpoint.apiKeyEnv }),
+              })
+            }))
             channel.pushLocal('/login', [
               t('login-api-key', { status: keyStatus }),
               ...(status === undefined
@@ -4120,6 +4131,7 @@ export function Chat({
                     }),
                   ]),
               t('login-base-url', { url: process.env.DEEPSEEK_BASE_URL ?? t('login-official-endpoint') }),
+              ...(endpointLines.length === 0 ? [] : [t('login-endpoints-heading'), ...endpointLines]),
               ...(oauth === undefined
                 ? []
                 : [

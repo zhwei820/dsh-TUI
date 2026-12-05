@@ -124,6 +124,22 @@ Prerequisites: [Node.js](https://nodejs.org/en) and
 The `deepseek-official` API-key route needs `DEEPSEEK_API_KEY`. On DSH
 0.2.0-rc.1+, the standard profile can instead use `/auth login deepseek-account`
 and select the separate account route through `/model`.
+More DeepSeek-compatible key+endpoint pairs (a relay, a second key) go under
+`values.endpoints` in `~/.dsh-tui/settings.json`; each becomes a
+`deepseek-<name>` route in `/model`, and `/login` shows its key state. Read at
+startup:
+
+```json
+{ "version": 1, "values": { "endpoints": {
+  "relay": { "displayName": "Relay", "baseURL": "https://relay.example.com/anthropic", "apiKeyEnv": "RELAY_API_KEY" }
+} } }
+```
+
+`apiKeyEnv` names a credential reference (credential store, then the
+environment), never the key itself. An optional `models` list (ids or
+`{ id, name, contextWindow, maxTokens }`) replaces the default DeepSeek catalog
+for endpoints that serve other model ids. Cost estimates apply to
+`deepseek-official` only.
 
 ```sh
 # Install the CLI and this plugin globally (ships the dsh-tui command)
