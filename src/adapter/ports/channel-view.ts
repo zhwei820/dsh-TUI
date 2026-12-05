@@ -1228,7 +1228,7 @@ export interface ChannelCostReport {
 }
 
 export type AgentStatus = 'idle' | 'running'
-export interface LlmModelInfo { provider: string; id: string; name: string; description?: string; inputModalities?: readonly string[] }
+export interface LlmModelInfo { provider: string; id: string; name: string; description?: string; inputModalities?: readonly string[]; baseURL?: string }
 export interface LlmProviderInfo { id: string; name: string }
 export type ChannelImageMediaType = 'image/png' | 'image/jpeg' | 'image/webp' | 'image/gif'
 export interface ChannelSceneMetadata { readonly id: string; readonly title?: string }

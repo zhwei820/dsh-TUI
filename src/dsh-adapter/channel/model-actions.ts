@@ -14,6 +14,9 @@ import type { ChannelState, EffortOption, PresetOption } from './types.js'
 
 type Binding = DshChannelBinding
 
+/** llm-deepseek's endpoint when neither its config nor DEEPSEEK_BASE_URL sets one. */
+const DEEPSEEK_DEFAULT_BASE_URL = 'https://api.deepseek.com/anthropic'
+
 /**
  * Route metadata, effort preference and preset/model catalog actions.
  * This owns the async catalog caches and their generation fences; callers only
@@ -294,9 +297,13 @@ export function createModelActions(
       }
     }).catch(() => undefined)
   }
-  const listModels = (): Promise<readonly LlmModelInfo[]> => {
+  const listModels = (): Promise<readonly (LlmModelInfo & { baseURL?: string })[]> => {
     if (llmRuntime === undefined) return Promise.resolve([])
-    return Promise.all(llmRuntime.listProviders().map(provider => llmRuntime.listModels(provider.id).catch(() => []))).then(lists => lists.flat())
+    // The profile's only LLM route is llm-deepseek, whose endpoint is
+    // config.baseURL (cordis.patch.yml: DEEPSEEK_BASE_URL) ?? its built-in default.
+    const baseURL = process.env.DEEPSEEK_BASE_URL || DEEPSEEK_DEFAULT_BASE_URL
+    return Promise.all(llmRuntime.listProviders().map(provider => llmRuntime.listModels(provider.id).catch(() => [])))
+      .then(lists => lists.flat().map(model => ({ ...model, baseURL })))
   }
   const listProviders = () => Promise.resolve(llmRuntime === undefined ? [] : llmRuntime.listProviders().map(info => ({ ...info })))
   const dropModelNodeCache = (): void => { modelNodeCache.generation += 1; modelNodeCache.nodes = undefined; modelNodeCache.load = undefined }

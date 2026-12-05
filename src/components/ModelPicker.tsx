@@ -157,6 +157,7 @@ export function ModelPicker({
                 onClick={event => { event.stopImmediatePropagation(); onFocus(absoluteIndex) }}
               >
                 {provider === RECENTS_GROUP_PROVIDER ? `${model.provider} / ${model.name}` : model.name}
+                {model.baseURL ? <Text dimColor>{`  ${model.baseURL}`}</Text> : null}
               </ListItem>
             )
           })}
