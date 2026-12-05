@@ -139,7 +139,9 @@ startup:
 environment), never the key itself. An optional `models` list (ids or
 `{ id, name, contextWindow, maxTokens }`) replaces the default DeepSeek catalog
 for endpoints that serve other model ids. Cost estimates apply to
-`deepseek-official` only.
+`deepseek-official` only. `/settings` → Model endpoints adds (`name URL [KEY_REF]`),
+edits and removes (clear the URL) them and stores each key in the credential
+store; changes apply after a restart.
 
 ```sh
 # Install the CLI and this plugin globally (ships the dsh-tui command)

@@ -101,7 +101,7 @@ DSH 提供 presets、技能、MCP、目标、待办、子代理与问卷，dsh-T
 } } }
 ```
 
-`apiKeyEnv` 是凭据引用名（先查凭据库，再查环境变量），不是 key 本身。可选的 `models`（id 字符串或 `{ id, name, contextWindow, maxTokens }`）替换默认 DeepSeek 模型目录，供提供其他模型 id 的端点使用。费用估算只覆盖 `deepseek-official`。
+`apiKeyEnv` 是凭据引用名（先查凭据库，再查环境变量），不是 key 本身。可选的 `models`（id 字符串或 `{ id, name, contextWindow, maxTokens }`）替换默认 DeepSeek 模型目录，供提供其他模型 id 的端点使用。费用估算只覆盖 `deepseek-official`。也可在 `/settings` →「模型端点」里添加（`名字 地址 [key 引用名]`）、修改、删除（清空地址）端点，并把 key 存入凭据库；改动重启后生效。
 
 ```sh
 # 安装（全局，自带 dsh-tui 命令）
