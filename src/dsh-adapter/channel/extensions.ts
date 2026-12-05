@@ -78,6 +78,7 @@ import { createSessionResumeActions } from './session-resume.js'
 import { createRewindToAction } from './session-rewind.js'
 import { createSessionTreeReader } from './session-tree.js'
 import { webSettingsSections } from './settings-host.js'
+import { withEndpointSettings } from './endpoint-settings.js'
 import { createTreeRewindAction } from './session-tree-actions.js'
 import { createSkillCatalog } from './skill-catalog.js'
 import { createSubagentProjection, type SubagentsServiceView } from './subagent-projection.js'
@@ -121,9 +122,13 @@ export function attachDshExtensions(
   const adapterRuntime = host.adapterRuntime
   const registeredSettingsSections = state.settingsSections
   state.settingsSections = () => {
-    const registered = registeredSettingsSections()
+    const namespaces = state.settingsHost()?.listNamespaces() ?? []
+    const tuiNs = options.settingsNs ?? 'dsh-tui'
+    const registered = registeredSettingsSections().map(section => section.ns === tuiNs
+      ? withEndpointSettings(section, namespaces.find(view => view.ns === tuiNs)?.user)
+      : section)
     const claimed = new Set(registered.map(section => section.ns))
-    return [...registered, ...webSettingsSections(ctx, state.settingsHost()?.listNamespaces() ?? [])
+    return [...registered, ...webSettingsSections(ctx, namespaces)
       .filter(section => !claimed.has(section.ns))]
   }
   // The DSH specialists read the binding through its DSH view (the bound

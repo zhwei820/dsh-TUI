@@ -40,6 +40,26 @@ const RESERVED_NAMES = new Set(['official', 'account'])
 const NAME = /^[a-z0-9][a-z0-9-]{0,31}$/u
 const REF = /^[A-Za-z_][A-Za-z0-9_]*$/u
 
+export function isEndpointName(name: string): boolean {
+  return NAME.test(name) && !RESERVED_NAMES.has(name)
+}
+
+export function isCredentialRef(ref: unknown): ref is string {
+  return typeof ref === 'string' && REF.test(ref)
+}
+
+/** An http(s) URL without credentials, query or fragment. */
+export function isEndpointBaseURL(value: unknown): value is string {
+  let parsed: URL
+  try { parsed = new URL(value as string) } catch { return false }
+  return typeof value === 'string' && ['http:', 'https:'].includes(parsed.protocol) && !parsed.username && !parsed.password && !parsed.search && !parsed.hash
+}
+
+/** `relay-2` → `RELAY_2_API_KEY`. */
+export function defaultApiKeyEnv(name: string): string {
+  return `${name.toUpperCase().replaceAll('-', '_')}_API_KEY`
+}
+
 function positiveInteger(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? value : undefined
 }
@@ -76,7 +96,7 @@ export function parseEndpoints(raw: unknown): { endpoints: readonly EndpointConf
   if (!isRecord(raw)) return { endpoints: [], problems: ['endpoints must be an object keyed by endpoint name'] }
   const endpoints: EndpointConfig[] = []
   for (const [name, value] of Object.entries(raw)) {
-    if (!NAME.test(name) || RESERVED_NAMES.has(name)) {
+    if (!isEndpointName(name)) {
       problems.push(`endpoints.${name}: the name must be lowercase letters, digits and "-" (at most 32), and not "official" or "account"`)
       continue
     }
@@ -85,13 +105,11 @@ export function parseEndpoints(raw: unknown): { endpoints: readonly EndpointConf
       continue
     }
     const { baseURL, apiKeyEnv, displayName } = value
-    let parsed: URL | undefined
-    try { parsed = typeof baseURL === 'string' ? new URL(baseURL) : undefined } catch { parsed = undefined }
-    if (parsed === undefined || !['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password || parsed.search || parsed.hash) {
+    if (!isEndpointBaseURL(baseURL)) {
       problems.push(`endpoints.${name}.baseURL must be an http(s) URL without credentials, query or fragment`)
       continue
     }
-    if (typeof apiKeyEnv !== 'string' || !REF.test(apiKeyEnv)) {
+    if (!isCredentialRef(apiKeyEnv)) {
       problems.push(`endpoints.${name}.apiKeyEnv must name a credential reference such as RELAY_API_KEY (not the key itself)`)
       continue
     }
@@ -102,7 +120,7 @@ export function parseEndpoints(raw: unknown): { endpoints: readonly EndpointConf
       name,
       provider: `${ENDPOINT_PROVIDER_PREFIX}${name}`,
       displayName: typeof displayName === 'string' && displayName !== '' ? displayName : name,
-      baseURL: baseURL as string,
+      baseURL,
       apiKeyEnv,
       ...(models === undefined ? {} : { models }),
     })

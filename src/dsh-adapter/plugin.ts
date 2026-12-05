@@ -123,6 +123,7 @@ import { markBoot } from '../utils/bootTrace.js'
 import type { EntrySlot } from './entry-slot.js'
 import { TERMINATION_SIGNALS, dieBySignal, type ExitRequest, type ExitRequestAnswer, type ProcessExitSeam, type TerminationSignal } from './process-exit.js'
 import { StartupOpenError, type ChannelStartup } from './channel/state.js'
+import { getPath } from './settingsEditor.js'
 
 /**
  * Interactive TUI front door for DeepSeek Harness agents.
@@ -1806,6 +1807,9 @@ export async function apply(ctx: Context, runtimeConfig: RuntimeConfig<Config>, 
     })
     let lastTerminalImages = bootSettings.terminalImages ?? config.terminalImages ?? true
     let lastLaunchpad = bootSettings.launchpad ?? config.launchpad ?? false
+    // Endpoint routes register at boot; the Config schema does not carry them.
+    const endpointsUser = (): string => JSON.stringify(getPath(tuiSettings.describe().find(row => row.ns === tuiSettingsNs)?.user, ['endpoints']) ?? null)
+    let lastEndpoints = endpointsUser()
     settingsCtx.effect(() => scope.watch(next => {
       apply(next)
       if (typeof next.fullscreen === 'boolean' && next.fullscreen !== bootedFullscreen) {
@@ -1821,6 +1825,9 @@ export async function apply(ctx: Context, runtimeConfig: RuntimeConfig<Config>, 
         notifyChannel(t('settings-launchpad-restart'), { color: 'warning' })
       }
       lastLaunchpad = launchpad
+      const endpoints = endpointsUser()
+      if (endpoints !== lastEndpoints) notifyChannel(t('settings-endpoints-restart'), { color: 'warning' })
+      lastEndpoints = endpoints
     }))
     resolveSettingsReady?.()
   })({ settings: tuiSettings, effect: ctx.effect.bind(ctx) })
