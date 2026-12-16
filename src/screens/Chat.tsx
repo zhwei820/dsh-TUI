@@ -114,7 +114,6 @@ import { ImagePreviewOverlay } from '../components/ImagePreviewOverlay.js'
 import { SkillsPicker, SkillsPickerLoading } from '../components/SkillsPicker.js'
 import { MigrateConfirm, MigratePicker } from '../components/MigratePicker.js'
 import { collectMigratePickerRows, MIGRATE_SCAN_SPECS, parseImportSummary, resolveMigrateCommand, type MigratePickerRow } from '../dsh-adapter/migrate/picker.js'
-import { collectActivitySamples, recentAgentsFrom, type ActivitySample } from '../dsh-adapter/migrate/recent-agents.js'
 import { MIGRATION_ADAPTERS } from '../dsh-adapter/migrate/index.js'
 import { SessionSupervisor } from './SessionSupervisor.js'
 import { SessionTree } from './SessionTree.js'
@@ -764,10 +763,6 @@ export function Chat({
   // frozen snapshot of the checked rows.
   const [migrateChecked, setMigrateChecked] = React.useState<ReadonlySet<string>>(new Set())
   const [migratePending, setMigratePending] = React.useState<readonly MigratePickerRow[]>([])
-  // Smart-hint arming: while the migration hint notification is up, a bare
-  // Enter (empty prompt, no overlay) jumps straight into the picker with
-  // that source pre-checked (PRD #4). Any other key disarms.
-  const [migrateHintAgent, setMigrateHintAgent] = React.useState<string | null>(null)
   // Chat and PromptInput both receive one parsed stdin batch. Keep the
   // permission focus synchronous so arrow+Enter in the same batch uses the
   // post-arrow row rather than the previous render's index.
@@ -2590,46 +2585,6 @@ export function Chat({
   // fullscreen (<AlternateScreen> supplies mouse tracking); a no-op
   // subscription in inline mode, where selection belongs to the terminal.
   // The copy retains the highlight and posts a transient notification.
-  // Smart migration hint (product ask): ~12s after mount, one background
-  // pass over the foreign-agent stores; when a source was active inside the
-  // 20-minute window, surface the user's own wording once per session. The
-  // file-level mtime scan is the counter's walk shape (sub-second) and runs
-  // off the render path; failures read as "no data" and stay silent.
-  const migrateHintShownRef = React.useRef(false)
-  React.useEffect(() => {
-    // A replaced Channel must not retain the old hint's Enter shortcut.
-    setMigrateHintAgent(null)
-    if (migrateHintShownRef.current) return
-    let disposed = false
-    let hintTimer: ReturnType<typeof setTimeout> | undefined
-    const timer = setTimeout(() => {
-      migrateHintShownRef.current = true
-      void (async () => {
-        const newest = await new Promise<readonly ActivitySample[]>(resolve => {
-          setImmediate(() => resolve(collectActivitySamples(
-            MIGRATION_ADAPTERS,
-            adapter => MIGRATE_SCAN_SPECS[adapter.id],
-          )))
-        })
-        if (disposed) return
-        const top = recentAgentsFrom(newest, Date.now())[0]
-        if (top !== undefined) {
-          channel.notify(t('migrate-hint-notify', { agent: top.label }), { timeoutMs: 10000 })
-          // PRD #4: while the hint is up, a bare Enter (empty prompt, no
-          // overlay) jumps into the picker with this source pre-checked;
-          // the global key layer below consumes it, anything else disarms.
-          setMigrateHintAgent(top.agentId)
-          hintTimer = setTimeout(() => setMigrateHintAgent(current => current === top.agentId ? null : current), 10_000)
-        }
-      })()
-    }, 12_000)
-    return () => {
-      disposed = true
-      clearTimeout(timer)
-      if (hintTimer !== undefined) clearTimeout(hintTimer)
-    }
-  }, [channel])
-
   useCopyOnSelect(
     text => channel.notify(t('copied-chars', { n: text.length }), { timeoutMs: 1500 }),
     // Stale-selection refusal: the highlighted rows were replaced in place
@@ -5380,25 +5335,6 @@ export function Chat({
         dispatchOverlay({ type: 'close' })
       }
       return
-    }
-    // Armed migration hint (PRD #4): bare Enter while the hint notification
-    // is up — no overlay and an EMPTY prompt — jumps into the picker with the
-    // hinted source pre-checked; every other key disarms silently. The empty
-    // check is explicit because the composer owns that state: an Enter that
-    // submitted a written message must not also open the picker, and this
-    // listener runs before PromptInput's, so the event is consumed here too.
-    if (migrateHintAgent !== null && overlay.kind === 'none') {
-      if (plainReturn && !(promptControllerRef.current?.hasText() ?? false)) {
-        const agent = migrateHintAgent
-        event.stopImmediatePropagation()
-        setMigrateHintAgent(null)
-        setMigrateRows(null)
-        setMigrateChecked(new Set([agent]))
-        dispatchOverlay({ type: 'open', overlay: { kind: 'migrate', index: 0 } })
-        void collectMigrateRows().then(setMigrateRows)
-        return
-      }
-      setMigrateHintAgent(null)
     }
     if (overlay.kind === 'migrate') {
       const rows = migrateRows ?? []

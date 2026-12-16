@@ -495,7 +495,6 @@ const dict = {
   'migrate-picker-recent': { zh: '{{minutes}} 分钟前刚活动过', en: 'active {{minutes}} min ago' },
   'migrate-picker-cold': { zh: '最近未活动', en: 'not active recently' },
   'migrate-picker-count': { zh: '{{n}} 个会话文件', en: '{{n}} session files' },
-  'migrate-hint-notify': { zh: '刚刚从 {{agent}} 过来？/migrate 来快速迁移', en: 'Just came from {{agent}}? /migrate imports it quickly' },
   'migrate-picker-hint': { zh: '空格 勾选 · a 全选/全不选 · Enter 确认 · Esc 关闭', en: 'Space toggle · a all/none · Enter confirm · Esc close' },
   'migrate-confirm-title': { zh: '确认导入', en: 'Confirm import' },
   'migrate-confirm-line': { zh: '{{label}}：将导入 {{n}} 个会话文件', en: '{{label}}: {{n}} session files to import' },

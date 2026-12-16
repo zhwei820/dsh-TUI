@@ -110,16 +110,6 @@ opens it.
 - A conversation whose working directory no longer exists is not imported; the screen says so, and `/migrate` still imports it in bulk.
 - The tabs do not change how `/migrate` or `dsh-tui migrate` behave.
 
-## Smart migration hint
-
-About 12 seconds after the TUI starts, one background pass checks whether any
-source saw file writes within the last 20 minutes (newest file mtime per
-source) and surfaces a single notification: "Just came from <agent>?
-/migrate imports it quickly". The scan is off the render path (sub-second)
-and fires at most once per session; a source with no data stays silent. While
-the hint is up, Enter (with an empty prompt) jumps straight into the picker
-with that source pre-checked; any other key dismisses it.
-
 ## Troubleshooting
 
 - **`unknown agent`**: the authoritative source list is what bare

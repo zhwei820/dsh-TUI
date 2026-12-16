@@ -112,10 +112,6 @@
     },
     {
       "from": "screens/Chat.tsx",
-      "to": "dsh-adapter/migrate/recent-agents.js"
-    },
-    {
-      "from": "screens/Chat.tsx",
       "to": "dsh-adapter/sanitize.js"
     },
     {
